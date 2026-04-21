@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { 
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+
+    // Leads: Anyone can create, only admin can read/list/delete
+    match /leads/{leadId} {
+      allow create: if true 
+        && request.resource.data.keys().hasAll(['name', 'whatsapp', 'service_requested'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() <= 50;
+      allow read, list, update, delete: if isAdmin();
+    }
+
+    // Public Collections: Anyone can read, only admin can write
+    match /services/{serviceId} {
+      allow read, list: if true;
+      allow write: if isAdmin();
+    }
+
+    match /portfolio/{projectId} {
+      allow read, list: if true;
+      allow write: if isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow read, list: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingKey} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin Collection: Locked down
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && request.auth.uid == adminId;
+      allow write: if false; // Admins must be added manually or via console
+    }
+  }
+}

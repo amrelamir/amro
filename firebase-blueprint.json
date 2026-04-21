@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "Potential client contact information and request details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "service_requested": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Proposal Sent", "Closed Won", "Closed Lost"] },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "whatsapp", "service_requested"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Digital service offered by Amr",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "price_text": { "type": "string" },
+        "is_visible": { "type": "boolean" },
+        "icon": { "type": "string" },
+        "cta_text": { "type": "string" },
+        "order_index": { "type": "integer" }
+      },
+      "required": ["title", "description"]
+    },
+    "PortfolioItem": {
+      "title": "Portfolio Item",
+      "description": "Past working project or case study",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "client_name": { "type": "string" },
+        "problem": { "type": "string" },
+        "solution": { "type": "string" },
+        "result": { "type": "string" },
+        "live_url": { "type": "string" },
+        "image_url": { "type": "string" },
+        "is_visible": { "type": "boolean" },
+        "order_index": { "type": "integer" }
+      }
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Client feedback and rating",
+      "type": "object",
+      "properties": {
+        "client_name": { "type": "string" },
+        "service": { "type": "string" },
+        "text": { "type": "string" },
+        "image_url": { "type": "string" },
+        "is_visible": { "type": "boolean" }
+      }
+    },
+    "Setting": {
+      "title": "Setting",
+      "description": "Global application configuration",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" },
+        "value": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "leads/{leadId}": {
+      "schema": "Lead",
+      "description": "Collection of business inquiries"
+    },
+    "services/{serviceId}": {
+      "schema": "Service",
+      "description": "Collection of offerings"
+    },
+    "portfolio/{projectId}": {
+      "schema": "PortfolioItem",
+      "description": "Collection of case studies"
+    },
+    "testimonials/{testimonialId}": {
+      "schema": "Testimonial",
+      "description": "Collection of client reviews"
+    },
+    "settings/{settingKey}": {
+      "schema": "Setting",
+      "description": "Application settings"
+    }
+  }
+}
